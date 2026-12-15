@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Professor — Research &amp; Multimodal Studio</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 24px 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .brand { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 1.1rem; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin: 10px 0 5px; color: var(--muted); }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .output-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      min-height: 90px;
+    }
+    audio { width: 100%; margin-top: 10px; }
+    .status { font-size: 0.84rem; color: var(--accent); font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div>
+        <h1>AI Professor</h1>
+        <p style="margin:4px 0 0; opacity:0.88; font-size:0.92rem;">
+          Research Amplification (Reels, Podcasts, Slides, Posters) + Paraphrase, Humanize, Translate, Vision &amp; Voice
+        </p>
+      </div>
+      <span class="badge">AI Professor v1.0</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="research">Research Studio</button>
+      <button class="tab-btn" data-tab="rewrite">Paraphrase &amp; Humanize</button>
+      <button class="tab-btn" data-tab="translate">English &harr; Hindi Translate</button>
+      <button class="tab-btn" data-tab="vision">AI Image to Text</button>
+      <button class="tab-btn" data-tab="voice">Voice to Text</button>
+    </div>
+
+    <section id="research" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Convert arXiv Link or Research Text</h2>
+          <label for="arxivInput">arXiv ID or URL</label>
+          <input id="arxivInput" type="text" placeholder="e.g., 2401.12345 or https://arxiv.org/abs/2401.12345" />
+
+          <label for="paperText">Or Paste Paper Abstract / Sections</label>
+          <textarea id="paperText" placeholder="Paste abstract, introduction, methods, or findings..."></textarea>
+
+          <div class="grid-2" style="gap:10px; margin-bottom:0;">
+            <div>
+              <label for="researchFormat">Output Format</label>
+              <select id="researchFormat">
+                <option value="reel_script">60s Video Reel Script</option>
+                <option value="podcast_script">Podcast Script (2 Hosts)</option>
+                <option value="slides">8-Slide Deck Outline</option>
+                <option value="poster">Conference Poster Layout</option>
+                <option value="social_thread">Social Media Thread</option>
+                <option value="summary">Plain-Language Brief</option>
+              </select>
+            </div>
+            <div>
+              <label for="researchLang">Output Language</label>
+              <select id="researchLang">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+              </select>
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--ink);">
+            <input id="genAudioCheck" type="checkbox" checked /> Generate Voice Narration (.mp3)
+          </label>
+
+          <div class="row">
+            <button class="primary" onclick="convertResearch()">Generate Output</button>
+            <span id="researchStatus" class="status"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Upload PDF or LaTeX (.tex / .zip)</h2>
+          <p style="margin-top:0; color:var(--muted); font-size:0.9rem;">
+            Upload an academic PDF or LaTeX source file to extract content and generate scripts, slides, or summaries.
+          </p>
+          <label for="paperFile">Select File (.pdf, .tex, .zip, .txt)</label>
+          <input id="paperFile" type="file" accept=".pdf,.tex,.zip,.txt" />
+
+          <div class="row">
+            <button class="secondary" onclick="uploadPaperFile()">Process Uploaded Paper</button>
+            <span id="uploadStatus" class="status"></span>
+          </div>
+
+          <h3 style="margin-top:18px;">Generated Output</h3>
+          <div id="researchOutput" class="output-box">Your generated research script, slides, or summary will appear here.</div>
+          <audio id="researchAudio" controls style="display:none;"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section id="rewrite" class="panel">
+      <div class="card">
+        <h2>Paraphrase &amp; Humanize Text</h2>
+        <label for="rewriteInput">Source Text</label>
+        <textarea id="rewriteInput" placeholder="Enter text to paraphrase or humanize..."></textarea>
+
+        <div class="grid-2" style="gap:10px; margin-bottom:0;">
+          <div>
+            <label for="rewriteMode">Action</label>
+            <select id="rewriteMode">
+              <option value="paraphrase">Paraphrase</option>
+              <option value="humanize">Humanize Text</option>
+            </select>
+          </div>
+          <div>
+            <label for="rewriteTone">Tone (for Paraphrase)</label>
+            <select id="rewriteTone">
+              <option value="academic">Academic &amp; Clear</option>
+              <option value="concise">Concise</option>
+              <option value="formal">Formal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="primary" onclick="runRewrite()">Run Text Tool</button>
+          <button class="secondary" onclick="copyText('rewriteOutput')">Copy Result</button>
+          <span id="rewriteStatus" class="status"></span>
+        </div>
+        <div id="rewriteOutput" class="output-box">Output will appear here.</div>
+      </div>
+    </section>
+
+    <section id="translate" class="panel">
+      <div class="card">
+        <h2>Translation (English &harr; Hindi)</h2>
+        <label for="translateDir">Direction</label>
+        <select id="translateDir">
+          <option value="en_to_hi">English to Hindi</option>
+          <option value="hi_to_en">Hindi to English</option>
+        </select>
+
+        <label for="translateInput">Text to Translate</label>
+        <textarea id="translateInput" placeholder="Type or paste English or Hindi text..."></textarea>
+
+        <div class="row">
+          <button class="primary" onclick="runTranslate()">Translate</button>
+          <button class="secondary" onclick="copyText('translateOutput')">Copy Translation</button>
+          <span id="translateStatus" class="status"></span>
+        </div>
+        <div id="translateOutput" class="output-box">Translation will appear here.</div>
+      </div>
+    </section>
+
+    <section id="vision" class="panel">
+      <div class="card">
+        <h2>AI Image to Text</h2>
+        <label for="imageFile">Upload Image (.png, .jpg, .jpeg, .webp)</label>
+        <input id="imageFile" type="file" accept="image/*" />
+
+        <label for="imagePrompt">Extraction / Analysis Prompt</label>
+        <input id="imagePrompt" type="text" value="Extract all visible text accurately (OCR) and explain the visual content clearly." />
+
+        <div class="row">
+          <button class="primary" onclick="runImageToText()">Extract Text &amp; Describe</button>
+          <button class="secondary" onclick="copyText('visionOutput')">Copy Output</button>
+          <span id="visionStatus" class="status"></span>
+        </div>
+        <div id="visionOutput" class="output-box">Extracted text and image description will appear here.</div>
+      </div>
+    </section>
+
+    <section id="voice" class="panel">
+      <div class="card">
+        <h2>Voice to Text</h2>
+        <label for="voiceLang">Spoken Language Hint</label>
+        <select id="voiceLang">
+          <option value="">Auto-Detect</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+        </select>
+
+        <div class="row">
+          <button id="recStartBtn" class="primary" onclick="startRecording()">Start Mic Recording</button>
+          <button id="recStopBtn" class="secondary" onclick="stopRecording()" disabled>Stop &amp; Transcribe</button>
+          <span id="voiceStatus" class="status"></span>
+        </div>
+
+        <label for="audioUpload">Or Upload Audio File (.mp3, .wav, .m4a, .webm)</label>
+        <input id="audioUpload" type="file" accept="audio/*" onchange="uploadAudioFile()" />
+
+        <div id="voiceOutput" class="output-box">Transcribed speech will appear here.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = "";
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function copyText(elementId) {
+      const txt = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(txt);
+    }
+
+    function setResearchResult(data) {
+      document.getElementById("researchOutput").innerText = data.result || "";
+      const audioEl = document.getElementById("researchAudio");
+      if (data.audio_url) {
+        audioEl.src = API_BASE + data.audio_url;
+        audioEl.style.display = "block";
+      } else {
+        audioEl.style.display = "none";
+      }
+    }
+
+    async function convertResearch() {
+      const status = document.getElementById("researchStatus");
+      status.innerText = "Generating...";
+      try {
+        const arxivVal = document.getElementById("arxivInput").value.trim();
+        const rawVal = document.getElementById("paperText").value.trim();
+        const payload = {
+          source_type: arxivVal && !rawVal ? "arxiv" : "text",
+          arxiv_input: arxivVal,
+          raw_text: rawVal,
+          language: document.getElementById("researchLang").value,
+          output_format: document.getElementById("researchFormat").value,
+          generate_audio: document.getElementById("genAudioCheck").checked
+        };
+        const res = await fetch(`${API_BASE}/api/research/convert`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Conversion failed");
+        setResearchResult(data);
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+
+    async function uploadPaperFile() {
+      const fileInput = document.getElementById("paperFile");
+      const status = document.getElementById("uploadStatus");
+      if (!fileInput.files.length) {
+        status.innerText = "Choose a file first.";
+        return;
+      }
+      status.innerText = "Uploading & processing...";
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      fd.append("language", document.getElementById("researchLang").value);
+      fd.append("output_format", document.getElementById("researchFormat").value);
+      fd.append("generate_audio", document.getElementById("genAudioCheck").checked);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/research/upload-paper`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        setResearchResult(data);
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+
+    async function runRewrite() {
+      const status = document.getElementById("rewriteStatus");
+      status.innerText = "Processing...";
+      try {
+        const res = await fetch(`${API_BASE}/api/tools/text`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: document.getElementById("rewriteInput").value,
+            mode: document.getElementById("rewriteMode").value,
+            tone: document.getElementById("rewriteTone").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error");
+        document.getElementById("rewriteOutput").innerText = data.result;
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+
+    async function runTranslate() {
+      const status = document.getElementById("translateStatus");
+      status.innerText = "Translating...";
+      try {
+        const res = await fetch(`${API_BASE}/api/tools/text`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: document.getElementById("translateInput").value,
+            mode: document.getElementById("translateDir").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Error");
+        document.getElementById("translateOutput").innerText = data.result;
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+
+    async function runImageToText() {
+      const imgInput = document.getElementById("imageFile");
+      const status = document.getElementById("visionStatus");
+      if (!imgInput.files.length) {
+        status.innerText = "Select an image first.";
+        return;
+      }
+      status.innerText = "Analyzing image...";
+      const fd = new FormData();
+      fd.append("image", imgInput.files[0]);
+      fd.append("instruction", document.getElementById("imagePrompt").value);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/tools/image-to-text`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Vision failed");
+        document.getElementById("visionOutput").innerText = data.result;
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    async function startRecording() {
+      const status = document.getElementById("voiceStatus");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          await sendAudioBlob(blob, "recording.webm");
+        };
+        mediaRecorder.start();
+        document.getElementById("recStartBtn").disabled = true;
+        document.getElementById("recStopBtn").disabled = false;
+        status.innerText = "Recording...";
+      } catch (err) {
+        status.innerText = "Microphone access denied or unavailable.";
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        document.getElementById("recStartBtn").disabled = false;
+        document.getElementById("recStopBtn").disabled = true;
+        document.getElementById("voiceStatus").innerText = "Transcribing...";
+      }
+    }
+
+    async function uploadAudioFile() {
+      const inp = document.getElementById("audioUpload");
+      if (!inp.files.length) return;
+      await sendAudioBlob(inp.files[0], inp.files[0].name);
+    }
+
+    async function sendAudioBlob(blobOrFile, filename) {
+      const status = document.getElementById("voiceStatus");
+      status.innerText = "Transcribing audio...";
+      const fd = new FormData();
+      fd.append("audio", blobOrFile, filename);
+      fd.append("language_hint", document.getElementById("voiceLang").value);
+      try {
+        const res = await fetch(`${API_BASE}/api/tools/voice-to-text`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Transcription failed");
+        document.getElementById("voiceOutput").innerText = data.transcript;
+        status.innerText = "Done";
+      } catch (err) {
+        status.innerText = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+httpx
+pypdf
+google-genai
+openai
+edge-tts
+pillow
